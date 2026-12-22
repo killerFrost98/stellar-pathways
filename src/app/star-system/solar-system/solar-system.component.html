@@ -3,12 +3,17 @@
   <select id="planetSelect" [ngModel]="selected" (ngModelChange)="select($event)" aria-label="Follow">
     <option value="" disabled>Select a planet</option>
     <option *ngFor="let planet of planets" [value]="planet.key">{{ planet.name }}</option>
+    <option value="rocket" [disabled]="mission?.phase !== 'cruise'">Rocket</option>
   </select>
   <div>
     <select id="speedSelect" [(ngModel)]="speed" aria-label="Speed">
       <option *ngFor="let option of speeds" [ngValue]="option.value">{{ option.label }}</option>
     </select>
   </div>
+  <div>
+    <button *ngIf="!missionActive" (click)="startMission()">Mission to Mars!</button>
+  </div>
+  <div id="mission-status">{{ missionStatus }}</div>
   <div>
     <button (click)="togglePause()">{{ paused ? 'Resume' : 'Pause' }}</button>
   </div>

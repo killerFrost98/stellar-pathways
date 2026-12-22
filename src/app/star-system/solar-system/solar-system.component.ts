@@ -3,7 +3,10 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@ang
 import { Subscription } from 'rxjs';
 import { randomFact } from './facts';
 import { BODIES, BODY_KEYS } from './physics/bodies';
+import { Ephemeris } from './physics/ephemeris';
+import { Mission } from './physics/mission';
 import { Simulation, StartState } from './physics/simulation';
+import { planHohmannToMars } from './physics/transfers';
 import { SolarScene } from './solar-scene';
 
 /** Longest real time a single frame may stand for, so a stalled tab does not skip months. */
@@ -32,10 +35,13 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
   currentFact = '';
   loadError = '';
   paused = false;
+  mission?: Mission;
+  missionStatus = '';
 
   private sim?: Simulation;
   private view?: SolarScene;
   private subscription?: Subscription;
+  private ephemerisStart = 0;
   private frame = 0;
   private lastFrame = 0;
 
@@ -62,6 +68,25 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
     this.view?.follow(key);
   }
 
+  get missionActive(): boolean { return this.mission?.phase === 'waiting' || this.mission?.phase === 'cruise'; }
+
+  startMission(): void {
+    if (!this.sim) { return; }
+    const eph = new Ephemeris(this.sim.bodies, this.sim.timeMs);
+    const plan = planHohmannToMars(eph, 0);
+    this.mission = plan ? new Mission('Mars, Hohmann transfer', 'mars', plan, eph) : undefined;
+    this.ephemerisStart = this.sim.timeMs;
+    this.updateMission();
+    if (!plan) { this.missionStatus = 'No launch window found.'; }
+  }
+
+  private updateMission(): void {
+    const t = (this.sim!.timeMs - this.ephemerisStart) / 1000;
+    this.mission?.advanceTo(t);
+    this.missionStatus = this.mission?.status(t) ?? '';
+    this.view?.showMission(this.mission);
+  }
+
   private start(start: StartState): void {
     this.sim = new Simulation(start);
     this.sim.advanceTo(new Date());
@@ -79,6 +104,7 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
       this.sim!.advance(dt);
       this.utcTime = this.sim!.date;
       this.view!.update(this.sim!, dt);
+      if (this.missionActive) { this.updateMission(); }
       this.view!.twinkle(elapsed);
     }
     this.view!.render();

@@ -61,3 +61,7 @@ canvas {
 .top-right a {
   color: #00b4d8;
 }
+
+#mission-status {
+  max-width: 220px;
+}

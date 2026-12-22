@@ -2,7 +2,7 @@
 
 ## Enchancements
 - [x] Refactor classes properly
-- [ ] Fix mars rocket not reaching mars. Add correction function for rocket
+- [x] Fix mars rocket not reaching mars. Add correction function for rocket
 - [ ] Add static satellites at lagrange poitns. Shouldnt destabilize.
 - [ ] Hohmann transfer vs Fast transfer(Lambert’s problem, bang-bang thrust profile).
 - [ ] Integrate with live nasa api.

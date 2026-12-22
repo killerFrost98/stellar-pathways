@@ -1,6 +1,6 @@
 import {
-  ArrowHelper, BufferGeometry, Camera, Color, DoubleSide, Group, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial,
-  Object3D, PerspectiveCamera, RingGeometry, SRGBColorSpace, Scene, Sprite, SpriteMaterial, Texture, TextureLoader,
+  ArrowHelper, BufferGeometry, Camera, Color, DoubleSide, Group, Line, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial,
+  Object3D, PerspectiveCamera, RingGeometry, SRGBColorSpace, Scene, SphereGeometry, Sprite, SpriteMaterial, Texture, TextureLoader,
   Vector3, WebGLRenderer
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -9,6 +9,7 @@ import { Earth3d } from './helpers/EarthComponent';
 import { Planet } from './helpers/PlanetComponent';
 import { StarPoints, Sun } from './helpers/SunComponent';
 import { BODIES, BodyKey, GM_SUN } from './physics/bodies';
+import { Mission } from './physics/mission';
 import { ellipsePoints, OBLIQUITY, siderealAngle } from './physics/orbit';
 import { Simulation } from './physics/simulation';
 import { add, scale, sub, Vec3 } from './physics/vec3';
@@ -42,6 +43,9 @@ export class SolarScene {
   private readonly earth: Earth3d;
   private readonly moonOrbit: LineLoop;
   private readonly targets = new Map<string, Object3D>();
+  private readonly rocket = new Group();
+  private readonly rocketArrow = new ArrowHelper(new Vector3(1, 0, 0), new Vector3(), 0.4, 0xff0000);
+  private readonly rocketPath: Line;
   private followed?: Object3D;
   private readonly lastFollowed = new Vector3();
   private readonly resizeObserver = () => this.resize();
@@ -82,6 +86,13 @@ export class SolarScene {
     this.moonOrbit = this.line(this.moonOrbitPoints(sim), BODIES.moon.color);
     this.scene.add(this.moonOrbit);
 
+    this.rocket.add(this.rocketArrow, new Mesh(new SphereGeometry(0.03, 16, 16), new MeshBasicMaterial({ color: 0xffffff })));
+    this.register('rocket', 'Rocket', this.rocket, 0.03);
+    this.rocket.visible = false;
+    this.rocketPath = new Line(new BufferGeometry(), new LineBasicMaterial({ color: 0xff5555 }));
+    this.rocketPath.frustumCulled = false;
+    this.scene.add(this.rocket, this.rocketPath);
+
     window.addEventListener('resize', this.resizeObserver);
     this.resize();
     this.update(sim, 0);
@@ -103,6 +114,17 @@ export class SolarScene {
     this.earth.setSunOrigin();
     this.earth.updateAllRotations();
     this.moonOrbit.position.copy(this.earth.position);
+  }
+
+  /** Shows the rocket of a mission and the path it has flown, or hides both. */
+  showMission(mission?: Mission): void {
+    const { rocket } = this;
+    rocket.visible = mission?.phase === 'cruise';
+    if (!mission) { this.drawPath([]); }
+    if (!mission?.rocket) { return; }
+    toScene(mission.rocket.r, rocket.position);
+    this.rocketArrow.setDirection(toScene(mission.rocket.v).normalize());
+    this.drawPath(mission.path);
   }
 
   twinkle(seconds: number): void { this.stars.twinkle(seconds); }
@@ -188,6 +210,12 @@ export class SolarScene {
     const earth = sim.body('earth'), moon = sim.body('moon');
     return ellipsePoints(sub(moon.r, earth.r), sub(moon.v, earth.v), earth.gm + moon.gm, 256)
       .map(p => toScene(scale(p, MOON_DISTANCE_EXAGGERATION)));
+  }
+
+  private drawPath(path: Vec3[]): void {
+    this.rocketPath.geometry.dispose();
+    this.rocketPath.geometry = new BufferGeometry().setFromPoints(path.map(r => toScene(r)));
+    this.rocketPath.visible = path.length > 1;
   }
 
   private line(points: Vector3[], color: number): LineLoop {

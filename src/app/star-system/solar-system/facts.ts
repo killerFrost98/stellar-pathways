@@ -55,6 +55,10 @@ const FACTS: Record<string, string[]> = {
     "Pluto significantly impacted the definition of a planet",
     "Pluto has five known moons",
     "Pluto is usually farther away from the Sun than Neptune, but sometimes it comes closer"
+  ],
+  rocket: [
+    "A Mars launch window opens roughly every 26 months",
+    "The rocket coasts for almost the whole trip and only fires briefly to correct its course"
   ]
 };
 
