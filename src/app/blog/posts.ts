@@ -1,0 +1,39 @@
+export interface BlogItem {
+  title: string;
+  file: string;
+}
+
+export interface BlogSection {
+  title: string;
+  items: BlogItem[];
+  collapsed: boolean;
+}
+
+const post = (title: string, name: string): BlogItem => ({ title, file: `assets/blogs/${name}.html` });
+
+export const BLOG_SECTIONS: BlogSection[] = [
+  {
+    title: 'Computer Science',
+    collapsed: false,
+    items: [
+      post('ARM vs x86', 'cpu-micro-architecture'),
+      post('Memory management', 'memory-management'),
+      post('Distributed computing', 'distributed-systems'),
+      post('Design patterns', 'design-patterns')
+    ]
+  },
+  {
+    title: 'Biology',
+    collapsed: false,
+    items: [
+      post('Immune System', 'immune-system')
+    ]
+  },
+  {
+    title: 'Physics',
+    collapsed: false,
+    items: [
+      post('Noether theorem', 'noether-theorem')
+    ]
+  }
+];

@@ -1,1 +1,40 @@
 /* You can add global styles to this file, and also import other style files */
+
+/* Blog posts: files in src/assets/blogs whose content is one <article class="post">. */
+.post {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px;
+  color: #e0e0e0;
+  font-family: 'Montserrat', sans-serif;
+  line-height: 1.6;
+
+  h1, h2, h3 { color: #ffffff; line-height: 1.25; }
+  h2 { margin-top: 1.8em; }
+  a { color: #bb86fc; }
+  li { margin-bottom: 0.4em; }
+
+  code { padding: 2px 4px; border-radius: 3px; background-color: #333333; color: #ffb86c; }
+
+  pre {
+    padding: 12px 16px;
+    overflow-x: auto;
+    border-radius: 4px;
+    background-color: #1e1e1e;
+
+    code { padding: 0; background: none; color: #e0e0e0; }
+  }
+
+  .note {
+    margin: 1.2em 0;
+    padding: 10px 15px;
+    border-left: 4px solid #bb86fc;
+    background-color: #1e1e1e;
+  }
+
+  .formula { margin: 1em 0; text-align: center; font-size: 1.15em; }
+
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; color: inherit; }
+  th, td { padding: 6px 12px; border-bottom: 1px solid #444444; text-align: left; vertical-align: top; }
+}
