@@ -28,7 +28,8 @@ export const BLOG_SECTIONS: BlogSection[] = [
     title: 'Biology',
     collapsed: false,
     items: [
-      post('Immune System', 'immune-system')
+      post('Immune System', 'immune-system'),
+      post('Cancer', 'cancer')
     ]
   },
   {

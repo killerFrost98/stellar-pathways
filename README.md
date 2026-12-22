@@ -13,7 +13,7 @@
 - [x] Add pages for unsolved mystries. Like dark matter/enery, information paradox, etc.
 - [x] https://www.youtube.com/watch?v=Ub86BRzqndA
 - [x] How much math is used in computer science like taylor series, fourier transform etc
-- [ ] Write in detailed blog about cancer
+- [x] Write in detailed blog about cancer
 - [ ] Replication/Distributed Computing blog and Multithreading/Transactions blog
 - [x] Design patterns based on creation patterns, strategy patterns etc
 - [x] MCP for solar system (see `mcp/`)
