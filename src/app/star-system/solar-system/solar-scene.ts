@@ -10,6 +10,7 @@ import { Planet } from './helpers/PlanetComponent';
 import { StarPoints, Sun } from './helpers/SunComponent';
 import { BODIES, BodyKey, GM_SUN } from './physics/bodies';
 import { LAGRANGE_KEYS, LagrangeKey } from './physics/lagrange';
+import { LowOrbit } from './physics/low-orbit';
 import { Mission } from './physics/mission';
 import { ellipsePoints, OBLIQUITY, siderealAngle } from './physics/orbit';
 import { Simulation } from './physics/simulation';
@@ -26,6 +27,8 @@ const MOON_DISTANCE_EXAGGERATION = 3;
 
 /** Camera distance below which crowded labels appear, scene units. */
 const CLOSE = 5;
+/** How far the camera moves in to look at the low orbit satellite. */
+const LOW_ORBIT_VIEW = 0.25;
 
 /** Physics uses the ecliptic as the xy plane; the scene has ecliptic north along +y. */
 export const toScene = (r: Vec3, target = new Vector3()): Vector3 =>
@@ -48,6 +51,9 @@ export class SolarScene {
   private readonly moonOrbit: LineLoop;
   private readonly targets = new Map<string, Object3D>();
   private readonly satellites = new Map<LagrangeKey, Object3D>();
+  private readonly lowOrbit = new LowOrbit();
+  private readonly station = this.satelliteModel(0.004);
+  private readonly stationOrbit: LineLoop;
   private readonly rocket = new Group();
   private readonly rocketArrow = new ArrowHelper(new Vector3(1, 0, 0), new Vector3(), 0.4, 0xff0000);
   private readonly rocketPath: Line;
@@ -100,6 +106,10 @@ export class SolarScene {
       this.scene.add(satellite);
     }
 
+    this.register('leo', 'Low orbit satellite', this.station, 0.004, true);
+    this.stationOrbit = this.line(this.lowOrbit.ring(sim.timeMs).map(r => this.aboveEarth(r)), 0xffd27f);
+    this.scene.add(this.station, this.stationOrbit);
+
     this.rocket.add(this.rocketArrow, new Mesh(new SphereGeometry(0.03, 16, 16), new MeshBasicMaterial({ color: 0xffffff })));
     this.register('rocket', 'Rocket', this.rocket, 0.03);
     this.rocket.visible = false;
@@ -128,6 +138,7 @@ export class SolarScene {
     this.earth.setSunOrigin();
     this.earth.updateAllRotations();
     this.moonOrbit.position.copy(this.earth.position);
+    this.updateLowOrbit(sim, dt);
     const states = sim.lagrangeSatellites();
     for (const [key, satellite] of this.satellites) { toScene(states[key].r, satellite.position); }
   }
@@ -166,6 +177,10 @@ export class SolarScene {
     if (!target) { return; }
     this.followed = target;
     target.getWorldPosition(this.lastFollowed);
+    if (key === 'leo') {
+      const outward = this.lastFollowed.clone().sub(this.earth.position).setLength(LOW_ORBIT_VIEW);
+      this.camera.position.copy(this.lastFollowed).add(outward);
+    }
   }
 
   resize(): void {
@@ -224,6 +239,18 @@ export class SolarScene {
     ring.rotation.x = Math.PI / 2;
     saturn.add(ring);
   }
+
+  private updateLowOrbit(sim: Simulation, dt: number): void {
+    const center = this.earth.position;
+    this.stationOrbit.position.copy(center);
+    this.stationOrbit.geometry.setFromPoints(this.lowOrbit.ring(sim.timeMs).map(r => this.aboveEarth(r)));
+    this.station.position.copy(this.aboveEarth(this.lowOrbit.position(sim.timeMs))).add(center);
+    // When a frame covers a good part of a revolution the satellite would only flicker, so show just its orbit.
+    this.station.visible = dt < this.lowOrbit.period / 8;
+  }
+
+  /** Offsets near Earth are enlarged together with Earth itself, so altitudes keep their true proportions. */
+  private aboveEarth(r: Vec3): Vector3 { return toScene(scale(r, SIZE_EXAGGERATION)); }
 
   /** A box with two solar panels. */
   private satelliteModel(size: number): Group {

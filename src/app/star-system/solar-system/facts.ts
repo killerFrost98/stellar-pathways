@@ -56,6 +56,10 @@ const FACTS: Record<string, string[]> = {
     "Pluto has five known moons",
     "Pluto is usually farther away from the Sun than Neptune, but sometimes it comes closer"
   ],
+  leo: [
+    "This satellite flies as high as the International Space Station and sees about 16 sunrises a day",
+    "Low orbits lie only about 400 km up. Drawn to scale, that is a thin line above the ground"
+  ],
   l1: ["L1 lies between Earth and the Sun. The SOHO observatory has watched the Sun from there since 1996"],
   l2: ["L2 is home to the James Webb Space Telescope, which keeps the Sun, Earth and Moon behind its shield"],
   l3: ["L3 is hidden behind the Sun. No spacecraft has ever been stationed there"],

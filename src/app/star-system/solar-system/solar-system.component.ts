@@ -71,6 +71,8 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
   select(key: string): void {
     this.selected = key;
     this.currentFact = randomFact(key);
+    // The satellite goes round every 93 minutes, so slow down enough to see it.
+    if (key === 'leo' && this.speed > 60) { this.speed = 60; }
     this.view?.follow(key);
   }
 
