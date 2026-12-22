@@ -33,7 +33,8 @@ export const BLOG_SECTIONS: BlogSection[] = [
     title: 'Physics',
     collapsed: false,
     items: [
-      post('Noether theorem', 'noether-theorem')
+      post('Noether theorem', 'noether-theorem'),
+      post('How we found out', 'how-we-found-out')
     ]
   },
   {
