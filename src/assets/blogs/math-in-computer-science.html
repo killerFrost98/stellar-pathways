@@ -1,0 +1,76 @@
+<article class="post">
+  <h1>How Much Maths Is Hiding in Computer Science?</h1>
+  <p>You can program for years without writing an integral. But the tools you use all day, from <code>Math.sin</code> to JPEG to the padlock in your browser, are mathematics with a friendly interface. Here is where some of it lives.</p>
+
+  <h2>Taylor series: how a computer knows sin(x)</h2>
+  <p>A processor can add and multiply. It has no idea what a sine is. The Taylor series turns the sine into something it can do:</p>
+  <p class="formula">sin x = x − x³/3! + x⁵/5! − x⁷/7! + …</p>
+  <pre><code>function sin(x) {
+  x %= 2 * Math.PI;            // sine repeats, so keep x small
+  let term = x, sum = x;
+  for (let n = 1; n &lt; 15; n++) {
+    term *= -x * x / ((2 * n) * (2 * n + 1));
+    sum += term;
+  }
+  return sum;
+}</code></pre>
+  <p>Real libraries go further. They shrink <em>x</em> to a small range and use a polynomial tuned to spread the error evenly, called a minimax polynomial, which needs fewer terms. The principle is the same: replace a hard function with a polynomial.</p>
+
+  <h2>The Fourier transform: everything is waves</h2>
+  <p>Joseph Fourier's idea was that any signal is a sum of simple waves. Once you know which waves, you can drop the ones that nobody will notice.</p>
+  <ul>
+    <li><strong>JPEG and MP3</strong> use close relatives of the Fourier transform, then store fine detail less precisely.</li>
+    <li><strong>Wi-Fi and 5G</strong> send data on many frequencies at once and separate them with a Fourier transform.</li>
+    <li><strong>Multiplying enormous numbers</strong> is fastest by way of Fourier transforms.</li>
+  </ul>
+  <p>The direct method takes about <em>n</em>² steps. The fast Fourier transform, made famous by Cooley and Tukey in 1965, splits the problem in half again and again and takes about <em>n</em> log <em>n</em>. For a million samples that is roughly 50,000 times less work.</p>
+  <pre><code>// Input length must be a power of two. Values are [real, imaginary] pairs.
+function fft(a) {
+  const n = a.length;
+  if (n === 1) return a;
+  const even = fft(a.filter((_, i) =&gt; i % 2 === 0));
+  const odd = fft(a.filter((_, i) =&gt; i % 2 === 1));
+  const out = new Array(n);
+  for (let k = 0; k &lt; n / 2; k++) {
+    const angle = -2 * Math.PI * k / n;
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const re = c * odd[k][0] - s * odd[k][1];
+    const im = c * odd[k][1] + s * odd[k][0];
+    out[k] = [even[k][0] + re, even[k][1] + im];
+    out[k + n / 2] = [even[k][0] - re, even[k][1] - im];
+  }
+  return out;
+}</code></pre>
+
+  <h2>Linear algebra: graphics, search and AI</h2>
+  <p>Every object in a 3D scene is moved, turned and projected onto the screen by multiplying its points by a 4 × 4 matrix. The solar system on this site does it for each frame. Google's original PageRank ranks pages by finding a special vector, an eigenvector, of a matrix describing the links of the web. Neural networks are mostly very large matrix multiplications, which is why they run on graphics cards.</p>
+
+  <h2>Calculus: how machines learn</h2>
+  <p>Training a model means adjusting its numbers to make its error smaller. The derivative tells you which way is downhill, so you take a small step and repeat:</p>
+  <pre><code>// Find the x that makes (x - 3)² smallest.
+let x = 0;
+for (let i = 0; i &lt; 100; i++) {
+  const slope = 2 * (x - 3);
+  x -= 0.1 * slope;
+}
+// x is now 3, to nine decimal places</code></pre>
+  <p>A large language model does this with billions of numbers at once, using the chain rule to get every slope in a single backward pass.</p>
+  <p>Calculus also drives simulation. The planets on this site move by the Runge–Kutta method, which solves the equations of motion in small steps. It is itself built by matching a Taylor series.</p>
+
+  <h2>Probability: useful uncertainty</h2>
+  <ul>
+    <li><strong>Hash tables</strong> are fast because collisions are unlikely, not because they are impossible.</li>
+    <li><strong>The birthday paradox</strong> says 23 people are enough for an even chance of a shared birthday. For the same reason, a hash of <em>n</em> bits offers only about <em>n</em>/2 bits of protection against collisions.</li>
+    <li><strong>Bloom filters</strong> answer "definitely not" or "probably yes" in a fraction of the memory.</li>
+    <li><strong>Information theory</strong>, from Claude Shannon in 1948, sets the limit on how far any file can be compressed without loss.</li>
+  </ul>
+
+  <h2>Number theory: secrets in public</h2>
+  <p>G. H. Hardy was proud that number theory had no practical use. Today it protects your bank account. RSA rests on the fact that multiplying two large primes is easy and undoing it is, as far as anyone knows, hard. Elliptic curves give the same protection with much shorter keys. A large quantum computer would break both, so the internet is moving to schemes based on other hard problems, many of them about grids of points called lattices.</p>
+
+  <h2>Logic and graphs: the everyday maths</h2>
+  <p>Types, database queries and <code>if</code> statements are logic. Maps, social networks, package dependencies and Git history are graphs. Big-O notation is how we compare algorithms at all. This is the mathematics programmers meet daily, usually without calling it that.</p>
+
+  <h2>So how much do you need?</h2>
+  <p>For most web development: logic, a feel for growth rates and some statistics. For graphics, add linear algebra. For machine learning, add calculus and probability. For cryptography, add number theory, and then use a library written by experts anyway. The rest is worth knowing for a simple reason: when the tool does something surprising, the maths is usually why.</p>
+</article>
