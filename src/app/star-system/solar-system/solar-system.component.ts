@@ -7,7 +7,7 @@ import { Ephemeris } from './physics/ephemeris';
 import { LAGRANGE_KEYS } from './physics/lagrange';
 import { Mission } from './physics/mission';
 import { Simulation, StartState } from './physics/simulation';
-import { planHohmannToMars } from './physics/transfers';
+import { TRIPS, TripSummary } from './physics/trips';
 import { SolarScene } from './solar-scene';
 
 /** Longest real time a single frame may stand for, so a stalled tab does not skip months. */
@@ -39,6 +39,10 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
   paused = false;
   mission?: Mission;
   missionStatus = '';
+  readonly trips = TRIPS;
+  tripKey = TRIPS[0].key;
+  /** Trips planned so far, for the comparison table. */
+  comparison: TripSummary[] = [];
 
   private sim?: Simulation;
   private view?: SolarScene;
@@ -75,11 +79,15 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
   startMission(): void {
     if (!this.sim) { return; }
     const eph = new Ephemeris(this.sim.bodies, this.sim.timeMs);
-    const plan = planHohmannToMars(eph, 0);
-    this.mission = plan ? new Mission('Mars, Hohmann transfer', 'mars', plan, eph) : undefined;
+    const planned = this.trips.find(trip => trip.key === this.tripKey)!.plan(eph, 0);
+    this.mission = planned?.mission;
     this.ephemerisStart = this.sim.timeMs;
     this.updateMission();
-    if (!plan) { this.missionStatus = 'No launch window found.'; }
+    if (planned) {
+      this.comparison = [...this.comparison.filter(row => row.name !== planned.summary.name), planned.summary];
+    } else {
+      this.missionStatus = 'No launch window found.';
+    }
   }
 
   private updateMission(): void {

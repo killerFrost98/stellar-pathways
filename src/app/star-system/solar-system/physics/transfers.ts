@@ -74,3 +74,12 @@ export function planHohmannToMars(eph: Ephemeris, now: number): Transfer | null 
   return searchTransfer(eph, 'mars', { departure: [now, now + MARS_WINDOW], flight: [150 * DAY, 400 * DAY] },
     t => t.departureSpeed + t.arrivalSpeed);
 }
+
+/** Fuel limit for the fast trip: launch burn in km/s, against about 3.6 for the cheapest one. */
+export const FAST_LAUNCH_BURN = 6;
+
+/** The quickest coasting trip to Mars in the next window that stays within the fuel limit. */
+export function planFastToMars(eph: Ephemeris, now: number, budget = FAST_LAUNCH_BURN): Transfer | null {
+  return searchTransfer(eph, 'mars', { departure: [now, now + MARS_WINDOW], flight: [40 * DAY, 300 * DAY] },
+    t => t.launchBurn <= budget ? t.arrival - t.departure : Infinity, 90);
+}

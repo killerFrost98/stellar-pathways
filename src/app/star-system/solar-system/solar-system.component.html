@@ -13,10 +13,19 @@
       <option *ngFor="let option of speeds" [ngValue]="option.value">{{ option.label }}</option>
     </select>
   </div>
-  <div>
-    <button *ngIf="!missionActive" (click)="startMission()">Mission to Mars!</button>
+  <div *ngIf="!missionActive">
+    <select id="tripSelect" [(ngModel)]="tripKey" aria-label="Trip">
+      <option *ngFor="let trip of trips" [value]="trip.key">{{ trip.name }}</option>
+    </select>
+    <button id="launch" (click)="startMission()">Launch</button>
   </div>
   <div id="mission-status">{{ missionStatus }}</div>
+  <table id="comparison" *ngIf="comparison.length">
+    <tr><th>Trip</th><th>Days</th><th title="Speed change the engine must provide, km/s">Engine km/s</th><th title="Speed relative to the target on arrival, km/s">Arrival km/s</th></tr>
+    <tr *ngFor="let row of comparison">
+      <td>{{ row.name }}</td><td>{{ row.days }}</td><td>{{ row.deltaV | number: '1.1-1' }}</td><td>{{ row.arrivalSpeed | number: '1.1-1' }}</td>
+    </tr>
+  </table>
   <div>
     <button (click)="togglePause()">{{ paused ? 'Resume' : 'Pause' }}</button>
   </div>

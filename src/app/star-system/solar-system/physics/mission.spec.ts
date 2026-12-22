@@ -1,12 +1,13 @@
 import { AU_KM, DAY, GM_SUN } from './bodies';
+import { planNextPoweredFlight, planPoweredFlight, TORCH_ACCELERATION } from './continuous-thrust';
 import { Ephemeris } from './ephemeris';
 import { lambert } from './lambert';
 import { Mission } from './mission';
 import { Simulation } from './simulation';
 import { START } from './testing/start-state';
 import { DE421 } from './testing/de421';
-import { escapeBurn, planHohmannToMars } from './transfers';
-import { distance, norm, Vec3 } from './vec3';
+import { escapeBurn, FAST_LAUNCH_BURN, planFastToMars, planHohmannToMars } from './transfers';
+import { distance, dot, norm, unit, Vec3 } from './vec3';
 
 const newEphemeris = () => { const sim = new Simulation(START); return new Ephemeris(sim.bodies, sim.timeMs); };
 
@@ -56,7 +57,7 @@ describe('Mars mission', () => {
   });
 
   const run = (correct: boolean, step: number) => {
-    const mission = new Mission('Test', 'mars', plan, eph, correct);
+    const mission = new Mission('Test', 'mars', plan, eph, { correct });
     for (let t = plan.departure - DAY; mission.phase === 'waiting' || mission.phase === 'cruise'; t += step) {
       mission.advanceTo(t);
     }
@@ -77,5 +78,39 @@ describe('Mars mission', () => {
       expect(mission.correctionBurns.length).toBe(3);
       expect(mission.correctionBurns.reduce((a, b) => a + b)).toBeLessThan(0.02);
     }
+  });
+
+  it('trades fuel for time on the fast transfer', () => {
+    const fast = planFastToMars(eph, 60 * DAY)!;
+    expect(fast.launchBurn).toBeLessThanOrEqual(FAST_LAUNCH_BURN);
+    expect(fast.launchBurn).toBeGreaterThan(plan.launchBurn);
+    expect(fast.arrival - fast.departure).toBeLessThan(0.6 * (plan.arrival - plan.departure));
+    const mission = new Mission('Fast', 'mars', fast, eph);
+    mission.advanceTo(fast.arrival);
+    expect(mission.phase).toBe('arrived');
+  });
+});
+
+describe('Bang-bang flight', () => {
+  const eph = newEphemeris();
+
+  it('reaches Mars at rest from any launch date, flipping half way', () => {
+    for (const day of [0, 200, 420, 600]) {
+      const flight = planNextPoweredFlight(eph, 'mars', day * DAY)!;
+      expect(flight).withContext(`day ${day}`).not.toBeNull();
+      const mission = new Mission('Torch', 'mars', flight, eph, { thrust: flight.thrust });
+      for (let t = flight.departure; mission.phase === 'waiting' || mission.phase === 'cruise'; t += 0.37 * DAY) { mission.advanceTo(t); }
+      expect(mission.phase).withContext(`day ${day}`).toBe('arrived');
+      expect(mission.arrivalSpeed).withContext(`day ${day}`).toBeLessThan(0.1);
+      const start = flight.thrust(flight.departure), end = flight.thrust(flight.arrival);
+      expect(norm(start)).toBeCloseTo(TORCH_ACCELERATION, 12);
+      expect(dot(unit(start), unit(end))).withContext(`day ${day}`).toBeLessThan(-0.8);
+    }
+  });
+
+  it('is quicker when Mars is close', () => {
+    const days = (day: number) => { const f = planPoweredFlight(eph, 'mars', day * DAY)!; return (f.arrival - f.departure) / DAY; };
+    expect(days(40)).toBeLessThan(40);
+    expect(days(400)).toBeGreaterThan(55);
   });
 });

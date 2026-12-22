@@ -1,7 +1,6 @@
 import { BodyKey, DAY } from './bodies';
 import { Ephemeris, State } from './ephemeris';
-import { correctCourse, fly } from './spacecraft';
-import { Transfer } from './transfers';
+import { correctCourse, fly, Thrust } from './spacecraft';
 import { add, distance, Vec3 } from './vec3';
 
 export type MissionPhase = 'waiting' | 'cruise' | 'arrived' | 'missed';
@@ -14,12 +13,16 @@ const LATER_CORRECTIONS = [0.6, 0.95];
 /** No engine burn is perfect: the launch is off by this much, km/s. Real launches are similar. */
 const LAUNCH_ERROR: Vec3 = [0.003, -0.003, 0.002];
 
+export interface FlightPlan { departure: number; arrival: number; }
+
 /** A rocket flight from Earth to another planet. Times are seconds on the ephemeris clock. */
 export class Mission {
   phase: MissionPhase = 'waiting';
   rocket?: State;
   /** Closest approach at the end of the flight, km. */
   missKm = Infinity;
+  /** Speed relative to the target on arrival, km/s. */
+  arrivalSpeed = Infinity;
   /** Speed changes made during cruise, km/s. */
   correctionBurns: number[] = [];
   /** Simulated path, for drawing. */
@@ -27,10 +30,10 @@ export class Mission {
   private time = 0;
   private pending: number[];
 
-  constructor(readonly name: string, readonly target: BodyKey, readonly plan: Transfer,
-    private readonly eph: Ephemeris, private readonly correct = true) {
+  constructor(readonly name: string, readonly target: BodyKey, readonly plan: FlightPlan,
+    private readonly eph: Ephemeris, private readonly options: { correct?: boolean; thrust?: Thrust } = {}) {
     const flight = plan.arrival - plan.departure;
-    this.pending = correct
+    this.pending = options.correct !== false && !options.thrust
       ? [FIRST_CORRECTION, ...LATER_CORRECTIONS.map(f => f * flight)].map(t => plan.departure + t)
       : [];
   }
@@ -41,7 +44,7 @@ export class Mission {
     if (this.phase === 'waiting' && t >= departure) { this.launch(); }
     while (this.phase === 'cruise') {
       const next = Math.min(t, arrival, this.pending[0] ?? Infinity);
-      this.rocket = fly(this.eph, this.rocket!, this.time, next, 21600);
+      this.rocket = fly(this.eph, this.rocket!, this.time, next, this.options.thrust ? 3600 : 21600, this.options.thrust);
       this.time = next;
       this.path.push(this.rocket.r);
       if (next === this.pending[0]) { this.pending.shift(); this.correctNow(); continue; }
@@ -64,8 +67,9 @@ export class Mission {
   private launch(): void {
     const { departure, arrival } = this.plan;
     const earth = this.eph.state('earth', departure);
-    const { v } = correctCourse(this.eph, earth, departure, arrival, this.target);
-    this.rocket = { r: earth.r, v: add(v, LAUNCH_ERROR) };
+    this.rocket = this.options.thrust
+      ? earth
+      : { r: earth.r, v: add(correctCourse(this.eph, earth, departure, arrival, this.target).v, LAUNCH_ERROR) };
     this.time = departure;
     this.path.push(earth.r);
     this.phase = 'cruise';
@@ -78,7 +82,9 @@ export class Mission {
   }
 
   private arrive(): void {
-    this.missKm = distance(this.rocket!.r, this.eph.state(this.target, this.plan.arrival).r);
+    const target = this.eph.state(this.target, this.plan.arrival);
+    this.missKm = distance(this.rocket!.r, target.r);
+    this.arrivalSpeed = distance(this.rocket!.v, target.v);
     this.phase = this.missKm <= ARRIVAL_TOLERANCE ? 'arrived' : 'missed';
   }
 }

@@ -28,12 +28,14 @@ function gravity(eph: Ephemeris, r: Vec3, t: number): Vec3 {
   return [ax, ay, az];
 }
 
-/** Flies a craft from time t0 to t1 through the moving solar system (RK4). */
-export function fly(eph: Ephemeris, start: State, t0: number, t1: number, maxStep = 21600, thrust?: Thrust): State {
+/** Flies a craft from time t0 to t1 through the moving solar system (RK4). gravityScale is for solvers only. */
+export function fly(eph: Ephemeris, start: State, t0: number, t1: number, maxStep = 21600, thrust?: Thrust,
+  gravityScale = 1): State {
   const steps = Math.ceil((t1 - t0) / maxStep);
   if (steps <= 0) { return start; }
   const h = (t1 - t0) / steps;
-  const acc = (r: Vec3, t: number) => thrust ? add(gravity(eph, r, t), thrust(t)) : gravity(eph, r, t);
+  const pull = (r: Vec3, t: number) => gravityScale === 1 ? gravity(eph, r, t) : scale(gravity(eph, r, t), gravityScale);
+  const acc = (r: Vec3, t: number) => thrust ? add(pull(r, t), thrust(t)) : pull(r, t);
   let { r, v } = start;
   for (let i = 0; i < steps; i++) {
     const t = t0 + i * h;
