@@ -5,7 +5,7 @@
 - [x] Fix mars rocket not reaching mars. Add correction function for rocket
 - [x] Add static satellites at lagrange poitns. Shouldnt destabilize.
 - [x] Hohmann transfer vs Fast transfer(Lambert’s problem, bang-bang thrust profile).
-- [ ] Integrate with live nasa api.
+- [x] Integrate with live nasa api.
 - [x] Simulation for gravity assist. Use fluid simulation to find best path from earth to nepture.
 - [x] Low earth orbit satellite revolving earth.
 - [ ] Add pages where you show history of person and/or fields from start to end.
