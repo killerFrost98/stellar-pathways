@@ -13,6 +13,9 @@ const LATER_CORRECTIONS = [0.6, 0.95];
 /** No engine burn is perfect: the launch is off by this much, km/s. Real launches are similar. */
 const LAUNCH_ERROR: Vec3 = [0.003, -0.003, 0.002];
 
+/** Longest gap between points of the drawn path, so it stays smooth at any speed. */
+const PATH_INTERVAL = 2 * DAY;
+
 export interface FlightPlan { departure: number; arrival: number; }
 
 /** A rocket flight from Earth to another planet. Times are seconds on the ephemeris clock. */
@@ -43,13 +46,13 @@ export class Mission {
     const { departure, arrival } = this.plan;
     if (this.phase === 'waiting' && t >= departure) { this.launch(); }
     while (this.phase === 'cruise') {
-      const next = Math.min(t, arrival, this.pending[0] ?? Infinity);
+      const next = Math.min(t, arrival, this.pending[0] ?? Infinity, this.time + PATH_INTERVAL);
       this.rocket = fly(this.eph, this.rocket!, this.time, next, this.options.thrust ? 3600 : 21600, this.options.thrust);
       this.time = next;
       this.path.push(this.rocket.r);
       if (next === this.pending[0]) { this.pending.shift(); this.correctNow(); continue; }
       if (next === arrival) { this.arrive(); }
-      break;
+      if (next === t) { break; }
     }
   }
 
