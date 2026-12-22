@@ -35,5 +35,13 @@ export const BLOG_SECTIONS: BlogSection[] = [
     items: [
       post('Noether theorem', 'noether-theorem')
     ]
+  },
+  {
+    title: 'History',
+    collapsed: false,
+    items: [
+      post('History of astronomy', 'history-of-astronomy'),
+      post('Johannes Kepler', 'johannes-kepler')
+    ]
   }
 ];
