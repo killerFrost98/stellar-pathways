@@ -3,6 +3,9 @@
   <select id="planetSelect" [ngModel]="selected" (ngModelChange)="select($event)" aria-label="Follow">
     <option value="" disabled>Select a planet</option>
     <option *ngFor="let planet of planets" [value]="planet.key">{{ planet.name }}</option>
+    <optgroup label="Lagrange satellites">
+      <option *ngFor="let key of lagrangeKeys" [value]="key">{{ key.toUpperCase() }}</option>
+    </optgroup>
     <option value="rocket" [disabled]="mission?.phase !== 'cruise'">Rocket</option>
   </select>
   <div>

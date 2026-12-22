@@ -1,5 +1,5 @@
 import {
-  ArrowHelper, BufferGeometry, Camera, Color, DoubleSide, Group, Line, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial,
+  ArrowHelper, BoxGeometry, BufferGeometry, Camera, Color, DoubleSide, Group, Line, LineBasicMaterial, LineLoop, Mesh, MeshBasicMaterial,
   Object3D, PerspectiveCamera, RingGeometry, SRGBColorSpace, Scene, SphereGeometry, Sprite, SpriteMaterial, Texture, TextureLoader,
   Vector3, WebGLRenderer
 } from 'three';
@@ -9,6 +9,7 @@ import { Earth3d } from './helpers/EarthComponent';
 import { Planet } from './helpers/PlanetComponent';
 import { StarPoints, Sun } from './helpers/SunComponent';
 import { BODIES, BodyKey, GM_SUN } from './physics/bodies';
+import { LAGRANGE_KEYS, LagrangeKey } from './physics/lagrange';
 import { Mission } from './physics/mission';
 import { ellipsePoints, OBLIQUITY, siderealAngle } from './physics/orbit';
 import { Simulation } from './physics/simulation';
@@ -22,6 +23,9 @@ export const KM = 1e-7;
 export const SIZE_EXAGGERATION = 100;
 /** The Moon would sit inside the enlarged Earth, so its distance from Earth is stretched on screen only. */
 const MOON_DISTANCE_EXAGGERATION = 3;
+
+/** Camera distance below which crowded labels appear, scene units. */
+const CLOSE = 5;
 
 /** Physics uses the ecliptic as the xy plane; the scene has ecliptic north along +y. */
 export const toScene = (r: Vec3, target = new Vector3()): Vector3 =>
@@ -43,9 +47,12 @@ export class SolarScene {
   private readonly earth: Earth3d;
   private readonly moonOrbit: LineLoop;
   private readonly targets = new Map<string, Object3D>();
+  private readonly satellites = new Map<LagrangeKey, Object3D>();
   private readonly rocket = new Group();
   private readonly rocketArrow = new ArrowHelper(new Vector3(1, 0, 0), new Vector3(), 0.4, 0xff0000);
   private readonly rocketPath: Line;
+  /** Labels that would cover a neighbour's from afar, so they only show up close. */
+  private readonly closeLabels: CSS2DObject[] = [];
   private followed?: Object3D;
   private readonly lastFollowed = new Vector3();
   private readonly resizeObserver = () => this.resize();
@@ -86,6 +93,13 @@ export class SolarScene {
     this.moonOrbit = this.line(this.moonOrbitPoints(sim), BODIES.moon.color);
     this.scene.add(this.moonOrbit);
 
+    for (const key of LAGRANGE_KEYS) {
+      const satellite = this.satelliteModel(0.012);
+      this.register(key, key.toUpperCase(), satellite, 0.012, key === 'l1' || key === 'l2');
+      this.satellites.set(key, satellite);
+      this.scene.add(satellite);
+    }
+
     this.rocket.add(this.rocketArrow, new Mesh(new SphereGeometry(0.03, 16, 16), new MeshBasicMaterial({ color: 0xffffff })));
     this.register('rocket', 'Rocket', this.rocket, 0.03);
     this.rocket.visible = false;
@@ -114,6 +128,8 @@ export class SolarScene {
     this.earth.setSunOrigin();
     this.earth.updateAllRotations();
     this.moonOrbit.position.copy(this.earth.position);
+    const states = sim.lagrangeSatellites();
+    for (const [key, satellite] of this.satellites) { toScene(states[key].r, satellite.position); }
   }
 
   /** Shows the rocket of a mission and the path it has flown, or hides both. */
@@ -137,6 +153,9 @@ export class SolarScene {
       this.lastFollowed.copy(now);
     }
     this.controls.update();
+    for (const label of this.closeLabels) {
+      label.visible = label.parent!.position.distanceTo(this.camera.position) < CLOSE;
+    }
     this.renderer.render(this.scene, this.camera);
     this.labels.render(this.scene, this.camera);
   }
@@ -206,6 +225,18 @@ export class SolarScene {
     saturn.add(ring);
   }
 
+  /** A box with two solar panels. */
+  private satelliteModel(size: number): Group {
+    const model = new Group();
+    model.add(new Mesh(new BoxGeometry(size, size, size), new MeshBasicMaterial({ color: 0xffd27f })));
+    for (const side of [-1, 1]) {
+      const panel = new Mesh(new BoxGeometry(size * 1.6, size * 0.1, size * 0.8), new MeshBasicMaterial({ color: 0x4f81ff }));
+      panel.position.x = side * size * 1.4;
+      model.add(panel);
+    }
+    return model;
+  }
+
   private moonOrbitPoints(sim: Simulation): Vector3[] {
     const earth = sim.body('earth'), moon = sim.body('moon');
     return ellipsePoints(sub(moon.r, earth.r), sub(moon.v, earth.v), earth.gm + moon.gm, 256)
@@ -225,7 +256,7 @@ export class SolarScene {
   }
 
   /** Makes an object selectable and gives it a clickable label. */
-  private register(key: string, name: string, object: Object3D | Group, radius: number): void {
+  private register(key: string, name: string, object: Object3D, radius: number, onlyClose = false): void {
     this.targets.set(key, object);
     const element = document.createElement('div');
     element.className = 'markerLabel';
@@ -236,5 +267,6 @@ export class SolarScene {
     label.position.set(radius * 1.25, radius * 1.25, 0);
     label.center.set(0, 1);
     object.add(label);
+    if (onlyClose) { this.closeLabels.push(label); }
   }
 }

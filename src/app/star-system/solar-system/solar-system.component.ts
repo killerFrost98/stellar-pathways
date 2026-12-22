@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { randomFact } from './facts';
 import { BODIES, BODY_KEYS } from './physics/bodies';
 import { Ephemeris } from './physics/ephemeris';
+import { LAGRANGE_KEYS } from './physics/lagrange';
 import { Mission } from './physics/mission';
 import { Simulation, StartState } from './physics/simulation';
 import { planHohmannToMars } from './physics/transfers';
@@ -21,6 +22,7 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
   @ViewChild('rendererCanvas') private canvas!: ElementRef<HTMLCanvasElement>;
 
   readonly planets = BODY_KEYS.filter(key => key !== 'sun').map(key => BODIES[key]);
+  readonly lagrangeKeys = LAGRANGE_KEYS;
   readonly speeds = [
     { label: 'Real time', value: 1 },
     { label: '1 minute / s', value: 60 },

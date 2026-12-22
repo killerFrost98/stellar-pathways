@@ -56,6 +56,11 @@ const FACTS: Record<string, string[]> = {
     "Pluto has five known moons",
     "Pluto is usually farther away from the Sun than Neptune, but sometimes it comes closer"
   ],
+  l1: ["L1 lies between Earth and the Sun. The SOHO observatory has watched the Sun from there since 1996"],
+  l2: ["L2 is home to the James Webb Space Telescope, which keeps the Sun, Earth and Moon behind its shield"],
+  l3: ["L3 is hidden behind the Sun. No spacecraft has ever been stationed there"],
+  l4: ["L4 runs 60 degrees ahead of Earth. It is stable, and at least two asteroids share it"],
+  l5: ["L5 trails Earth by 60 degrees. A craft there sees solar storms days before they turn towards Earth"],
   rocket: [
     "A Mars launch window opens roughly every 26 months",
     "The rocket coasts for almost the whole trip and only fires briefly to correct its course"

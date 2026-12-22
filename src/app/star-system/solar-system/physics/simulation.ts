@@ -1,6 +1,8 @@
 import { BODIES, BODY_KEYS, BodyKey } from './bodies';
 import { advance, Body } from './integrator';
-import { Vec3 } from './vec3';
+import { LagrangeKey, lagrangeStates } from './lagrange';
+import { State } from './ephemeris';
+import { add, scale, Vec3 } from './vec3';
 
 /** Contents of assets/solar-system/positions/positions.json (see scripts/update-positions.mjs). */
 export interface StartState {
@@ -28,6 +30,13 @@ export class Simulation {
   get date(): Date { return new Date(this.timeMs); }
 
   body(key: BodyKey): Body { return this.bodies[BODY_KEYS.indexOf(key)]; }
+
+  /** Station-keeping satellites at the Lagrange points of the Sun and the Earth-Moon pair. */
+  lagrangeSatellites(): Record<LagrangeKey, State> {
+    const earth = this.body('earth'), moon = this.body('moon'), gm = earth.gm + moon.gm;
+    const mix = (a: Vec3, b: Vec3) => add(scale(a, earth.gm / gm), scale(b, moon.gm / gm));
+    return lagrangeStates(this.body('sun'), { gm, r: mix(earth.r, moon.r), v: mix(earth.v, moon.v) });
+  }
 
   advance(seconds: number): void {
     advance(this.bodies, seconds);
