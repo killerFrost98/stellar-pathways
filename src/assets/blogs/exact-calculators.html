@@ -1,0 +1,64 @@
+<article class="post">
+  <h1>The Calculator That Is Never Wrong</h1>
+  <p>Work out 10<sup>100</sup> + 1 − 10<sup>100</sup>. The answer is obviously 1. Many calculators say 0. The one that comes with Android gets it right, and the way it does so is one of the most elegant pieces of engineering in an app that nobody thinks about.</p>
+  <p>This post was prompted by the video <a href="https://www.youtube.com/watch?v=Ub86BRzqndA" target="_blank" rel="noopener">How Google designed a smarter calculator than Apple</a> by Dr. Trefor Bazett.</p>
+
+  <h2>Why ordinary arithmetic goes wrong</h2>
+  <p>Most software uses floating-point numbers: about 16 significant digits and an exponent. Try it in your browser's console:</p>
+  <pre><code>1e100 + 1 - 1e100   // 0
+0.1 + 0.2           // 0.30000000000000004</code></pre>
+  <p>To add 1 to 10<sup>100</sup> you need 101 digits. With only 16 available, the 1 vanishes. This is fine for graphics. It is embarrassing in a calculator, whose only job is to be right.</p>
+
+  <h2>Attempt 1: fractions</h2>
+  <p>Store every number as a fraction of two whole numbers of unlimited size. Now 0.1 + 0.2 is exactly 3/10, and the big sum works too:</p>
+  <pre><code>10n ** 100n + 1n - 10n ** 100n   // 1n</code></pre>
+  <p>But √2 and π are not fractions, so a calculator with a square root key needs something more.</p>
+
+  <h2>Attempt 2: store a recipe instead of a number</h2>
+  <p>Here is the key idea, known as constructive or recursive real arithmetic. Represent a number by a <em>function</em>: tell it how precise you want the answer, and it returns one that is at least that good.</p>
+  <pre><code>// A real number is a function: given n, return a whole number
+// within 1 of the true value times 10 to the power n.
+const fromInteger = k =&gt; n =&gt; BigInt(k) * 10n ** BigInt(n);
+
+// Ask both inputs for one more digit than needed, then round it away.
+const add = (x, y) =&gt; n =&gt; divideRound(x(n + 1) + y(n + 1), 10n);
+
+const sqrt = k =&gt; n =&gt; integerRoot(BigInt(k) * 10n ** BigInt(2 * n));
+
+function divideRound(a, b) {
+  return a &gt;= 0n ? (a + b / 2n) / b : -((-a + b / 2n) / b);
+}
+
+function integerRoot(v) {            // Newton's method
+  if (v &lt; 2n) return v;
+  let x = v;
+  let y = (x + 1n) / 2n;
+  while (y &lt; x) { x = y; y = (x + v / x) / 2n; }
+  return x;
+}
+
+add(sqrt(2), sqrt(3))(30);           // √2 + √3 to 30 decimal places</code></pre>
+  <p>Nothing is rounded until you look. Scroll the display to the right and the calculator simply asks the recipe for more digits. No error builds up, however long the calculation.</p>
+
+  <h2>The catch: is it zero?</h2>
+  <p>Suppose the display shows 0.0000000000. Is the answer exactly zero, or is there a 3 waiting at the thousandth digit? A recipe can only ever say "zero so far". You could keep asking for ever.</p>
+  <p>This is a real limit and not a lack of cleverness. In general no algorithm can decide whether two such numbers are equal, for the same reason that no algorithm can solve the halting problem. A calculator that shows 0.0000000000 when the answer is 0 is correct and still annoying, and one that divides by such a number might never finish.</p>
+
+  <h2>The solution: combine both</h2>
+  <p>Hans Boehm, who led this work at Google, stored each number as a pair: <strong>an exact fraction multiplied by a real number from a short list of known kinds</strong>, such as 1, π, a square root, a logarithm or a power of e.</p>
+  <ul>
+    <li>Ordinary sums only touch the fraction, so they are exact, and equality is easy to decide.</li>
+    <li>√2 × √2 is recognised as exactly 2, and sin(π/6) as exactly 1/2.</li>
+    <li>2π − π is π, because both sides have the same known part.</li>
+    <li>Everything else falls back to the recipe, which is still correct to any number of digits you scroll to.</li>
+  </ul>
+  <p>The hard question, "is it exactly zero?", can now be answered for nearly everything people type into a calculator.</p>
+
+  <h2>What to take from it</h2>
+  <ol>
+    <li><strong>Choose the representation to suit the promise.</strong> Fast is the right promise for games. Correct is the right one for a calculator.</li>
+    <li><strong>An impossibility proof is about every case.</strong> You may only need the common ones.</li>
+    <li><strong>Laziness can be precision.</strong> Putting off the rounding until someone asks is what makes the answer exact.</li>
+  </ol>
+  <p>For the full story, look for Boehm's 2020 paper "Towards an API for the Real Numbers".</p>
+</article>

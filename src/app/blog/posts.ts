@@ -19,7 +19,8 @@ export const BLOG_SECTIONS: BlogSection[] = [
       post('ARM vs x86', 'cpu-micro-architecture'),
       post('Memory management', 'memory-management'),
       post('Distributed computing', 'distributed-systems'),
-      post('Design patterns', 'design-patterns')
+      post('Design patterns', 'design-patterns'),
+      post('Exact calculators', 'exact-calculators')
     ]
   },
   {
