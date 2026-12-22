@@ -1,5 +1,5 @@
-/* Example dark theme variables */
-:root {
+/* Dark theme. Component styles cannot reach :root, so the variables live on the component itself. */
+:host {
   --bg-color: #121212;
   --side-bg-color: #1f1f1f;
   --text-color: #ffffff;
@@ -83,7 +83,7 @@
 .toggle-button-open {
   position: absolute;
   top: 0;
-  color: #333 !important;
+  color: #aaa !important;
   right: -20px;
   transform: translate(17%);
   border: none;
@@ -104,7 +104,7 @@
   position: absolute;
   top: 0;
   right: -20px;
-  color: #333 !important;
+  color: #aaa !important;
   transform: translate(-10%);
   border: none;
   border-radius: 50%;
@@ -174,4 +174,8 @@ li.active {
   padding: 20px;
   margin-left: 0;
   transition: margin-left var(--transition-duration);
+}
+
+.home-link {
+  color: var(--highlight-color);
 }

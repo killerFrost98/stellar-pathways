@@ -2,52 +2,18 @@ import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-
-interface BlogItem {
-  title: string;
-  file: string;
-}
-
-interface BlogSection {
-  title: string;
-  items: BlogItem[];
-  collapsed?: boolean;
-}
+import { RouterLink } from '@angular/router';
+import { BLOG_SECTIONS, BlogItem, BlogSection } from './posts';
 
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './blog.component.html',
   styleUrls: ['./blog.component.css']
 })
 export class BlogComponent implements OnInit {
-  blogSections: BlogSection[] = [
-    {
-      title: 'Computer Science',
-      collapsed: false,
-      items: [
-        { title: 'ARM vs x86', file: 'assets/blogs/cpu-micro-architecture.html' },
-        { title: 'Memory management', file: 'assets/blogs/memory-management.html' },
-        { title: 'Distributed computing', file: 'assets/blogs/distributed-systems.html' },
-        { title: 'Design patterns', file: 'assets/blogs/design-patterns.html' },
-      ]
-    },
-    {
-      title: 'Biology',
-      collapsed: false,
-      items: [
-        { title: 'Immune System', file: 'assets/blogs/immune-system.html' }
-      ]
-    },
-    {
-      title: 'Physics',
-      collapsed: false,
-      items: [
-        { title: 'Noether theorem', file: 'assets/blogs/cpu-micro-architecture.html' }
-      ]
-    }
-  ];
+  blogSections = BLOG_SECTIONS;
 
   selectedContent: SafeHtml = '';
   selectedItem: BlogItem | null = null;
@@ -72,7 +38,10 @@ export class BlogComponent implements OnInit {
     this.http.get(item.file, { responseType: 'text' })
       .subscribe({
         next: (data: string) => {
+          // Another post may have been picked while this one was loading.
+          if (this.selectedItem !== item) { return; }
           this.selectedContent = this.sanitizer.bypassSecurityTrustHtml(data);
+          window.scrollTo(0, 0);
         },
         error: (err) => {
           console.error('Error loading content:', err);

@@ -13,6 +13,7 @@
 
   <!-- Sidebar -->
   <div class="side-panel">
+    <a class="home-link" routerLink="/solar-system">← Solar system</a>
     <div *ngFor="let section of blogSections">
       <div class="section-header" (click)="toggleSection(section)">
         {{ section.title }}
