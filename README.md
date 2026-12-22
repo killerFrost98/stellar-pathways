@@ -1,7 +1,7 @@
 # StellarPathways
 
 ## Enchancements
-- [ ] Refactor classes properly
+- [x] Refactor classes properly
 - [ ] Fix mars rocket not reaching mars. Add correction function for rocket
 - [ ] Add static satellites at lagrange poitns. Shouldnt destabilize.
 - [ ] Hohmann transfer vs Fast transfer(Lambert’s problem, bang-bang thrust profile).
@@ -21,6 +21,12 @@
 - [ ] Blog about interfaces, composition and inheritance https://www.youtube.com/watch?v=hxGOiiR9ZKg&t=9s
 - [ ] Blog about different types of rocket: https://www.youtube.com/watch?v=Owji-ukVt9M
 
+## Development
+- `npm start` runs the site locally, `npm test` runs the tests in headless Chrome.
+- `npm run update-positions` refreshes the starting positions from NASA JPL Horizons. The app moves them forward to today when it loads, so this is only needed occasionally.
+- Physics (km, km/s, seconds, J2000 ecliptic) is in `src/app/star-system/solar-system/physics`. Drawing is in `solar-scene.ts`.
+
+## Publishing
 ng build --output-path docs --base-href /stellar-pathways/
 update 404.html with index.html
 replace assets like images with /stellar-pathways/assets

@@ -57,3 +57,7 @@ canvas {
   border: 2px solid #ffa500;
   font-weight: bold;
 }
+
+.top-right a {
+  color: #00b4d8;
+}

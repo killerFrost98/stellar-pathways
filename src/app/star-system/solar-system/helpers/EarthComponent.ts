@@ -285,7 +285,7 @@ export class Earth3d extends Group {
     super()
     this.name = Earth3d.NAME;
     this.ground = new Mesh(
-      new SphereGeometry(atmosphere.innerRadius, 500, 500),
+      new SphereGeometry(atmosphere.innerRadius, 128, 128),
       new ShaderMaterial({
         uniforms: AtmUniforms,
         vertexShader: vertexGround,
@@ -293,7 +293,7 @@ export class Earth3d extends Group {
       }));
     this.add(this.ground);
     this.sky = new Mesh(
-      new SphereGeometry(atmosphere.outerRadius, 500, 500),
+      new SphereGeometry(atmosphere.outerRadius, 128, 128),
       new ShaderMaterial({
         uniforms: AtmUniforms,
         vertexShader: vertexSky,
