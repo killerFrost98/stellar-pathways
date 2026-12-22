@@ -86,7 +86,8 @@ export class SolarSystemComponent implements AfterViewInit, OnDestroy {
     this.ephemerisStart = this.sim.timeMs;
     this.updateMission();
     if (planned) {
-      this.comparison = [...this.comparison.filter(row => row.name !== planned.summary.name), planned.summary];
+      const names = planned.rows.map(row => row.name);
+      this.comparison = [...this.comparison.filter(row => !names.includes(row.name)), ...planned.rows];
     } else {
       this.missionStatus = 'No launch window found.';
     }

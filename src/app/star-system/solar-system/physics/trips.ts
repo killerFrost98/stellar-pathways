@@ -1,8 +1,9 @@
 import { planNextPoweredFlight } from './continuous-thrust';
 import { DAY } from './bodies';
 import { Ephemeris } from './ephemeris';
+import { planGravityAssist, YEAR } from './gravity-assist';
 import { Mission } from './mission';
-import { planFastToMars, planHohmannToMars } from './transfers';
+import { planFastToMars, planHohmannToMars, searchTransfer } from './transfers';
 
 /** Figures shown when comparing trips. */
 export interface TripSummary {
@@ -13,7 +14,7 @@ export interface TripSummary {
   arrivalSpeed: number;
 }
 
-export interface PlannedTrip { mission: Mission; summary: TripSummary; }
+export interface PlannedTrip { mission: Mission; rows: TripSummary[]; }
 
 export interface Trip {
   key: string;
@@ -30,7 +31,7 @@ const coasting = (key: string, name: string, planner: typeof planHohmannToMars):
     const transfer = planner(eph, now);
     return transfer && {
       mission: new Mission(name, 'mars', transfer, eph),
-      summary: { name, days: days(transfer), deltaV: transfer.launchBurn, arrivalSpeed: transfer.arrivalSpeed }
+      rows: [{ name, days: days(transfer), deltaV: transfer.launchBurn, arrivalSpeed: transfer.arrivalSpeed }]
     };
   }
 });
@@ -44,8 +45,26 @@ export const TRIPS: Trip[] = [
       const flight = planNextPoweredFlight(eph, 'mars', now);
       return flight && {
         mission: new Mission(this.name, 'mars', flight, eph, { thrust: flight.thrust }),
-        summary: { name: this.name, days: days(flight), deltaV: flight.deltaV, arrivalSpeed: 0 }
+        rows: [{ name: this.name, days: days(flight), deltaV: flight.deltaV, arrivalSpeed: 0 }]
       };
+    }
+  },
+  {
+    key: 'neptune', name: 'Neptune via Jupiter',
+    plan(eph, now) {
+      const assist = planGravityAssist(eph, now);
+      if (!assist) { return null; }
+      const { flyby, departure, arrival } = assist;
+      const rows = [{
+        name: this.name, days: days(assist), deltaV: assist.launchBurn + assist.flybyBurn, arrivalSpeed: assist.arrivalSpeed
+      }];
+      // For comparison: the cheapest direct trip that takes no longer.
+      const direct = searchTransfer(eph, 'neptune',
+        { departure: [now, now + 400 * DAY], flight: [6 * YEAR, arrival - departure] }, t => t.launchBurn);
+      if (direct) {
+        rows.push({ name: 'Neptune, direct', days: days(direct), deltaV: direct.launchBurn, arrivalSpeed: direct.arrivalSpeed });
+      }
+      return { mission: new Mission(this.name, 'neptune', assist, eph, { flyby: { planet: 'jupiter', time: flyby } }), rows };
     }
   }
 ];

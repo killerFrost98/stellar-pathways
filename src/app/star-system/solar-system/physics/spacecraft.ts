@@ -64,11 +64,13 @@ export function aimVelocity(eph: Ephemeris, r: Vec3, t0: number, t1: number, aim
 export function correctCourse(eph: Ephemeris, state: State, t0: number, t1: number, target: BodyKey,
   toleranceKm = 1000): { v: Vec3; missKm: number } {
   const goal = eph.state(target, t1).r;
+  // Trips of many years can be simulated in longer steps.
+  const step = Math.min(86400, Math.max(21600, (t1 - t0) / 2000));
   let aim = goal, best = { v: state.v, missKm: Infinity };
   for (let i = 0; i < 8 && best.missKm > toleranceKm; i++) {
     const v = aimVelocity(eph, state.r, t0, t1, aim);
     if (!v) { break; }
-    const miss = sub(fly(eph, { r: state.r, v }, t0, t1).r, goal);
+    const miss = sub(fly(eph, { r: state.r, v }, t0, t1, step).r, goal);
     if (norm(miss) >= best.missKm) { break; }
     best = { v, missKm: norm(miss) };
     aim = sub(aim, miss);
