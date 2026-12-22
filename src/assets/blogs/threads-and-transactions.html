@@ -1,0 +1,102 @@
+<article class="post">
+  <h1>Threads and Transactions: Sharing Without Breaking Things</h1>
+  <p>Two threads updating a counter and two customers buying the last concert ticket are the same problem. Something is read, a decision is made, something is written, and in between someone else changed it. Programs solve it with locks and databases solve it with transactions. For several machines at once, see the distributed computing post.</p>
+
+  <h2>The lost update</h2>
+  <p><code>count = count + 1</code> looks like one action. It is three: read, add, write.</p>
+  <pre><code>Thread A: read 5
+Thread B: read 5
+Thread A: write 6
+Thread B: write 6     // two increments, but the count rose by one</code></pre>
+  <p>This is a race condition: the result depends on timing. It may pass a thousand tests and fail in production.</p>
+
+  <h2>Tools for threads</h2>
+  <div class="table">
+    <table>
+      <tr><th>Tool</th><th>How it works</th><th>Good for</th></tr>
+      <tr><td>Mutex</td><td>One thread at a time may enter</td><td>Protecting a few related values</td></tr>
+      <tr><td>Read-write lock</td><td>Many readers or one writer</td><td>Data that is read often and rarely changed</td></tr>
+      <tr><td>Semaphore</td><td>Up to <em>n</em> at a time</td><td>Connection pools, limits</td></tr>
+      <tr><td>Atomic compare-and-swap</td><td>"Set it to 6, but only if it is still 5"</td><td>Counters and lock-free structures</td></tr>
+      <tr><td>Message passing</td><td>Threads share nothing and send messages</td><td>Pipelines, actors, Go channels</td></tr>
+    </table>
+  </div>
+  <p>With a lock, the three steps become one as far as anyone else can tell:</p>
+  <pre><code>from threading import Lock, Thread
+
+count = 0
+lock = Lock()
+
+def work():
+    global count
+    for _ in range(100_000):
+        with lock:
+            count += 1
+
+threads = [Thread(target=work) for _ in range(4)]
+for t in threads: t.start()
+for t in threads: t.join()
+print(count)   # always 400000</code></pre>
+  <p>The simplest tool is often missing from such lists: do not share. Data that never changes, or that belongs to one thread, needs no lock.</p>
+
+  <h2>Deadlock</h2>
+  <p>A holds lock 1 and waits for 2. B holds 2 and waits for 1. Both wait for ever. A deadlock needs four things at once:</p>
+  <ol>
+    <li>A resource only one can use at a time</li>
+    <li>Holding one while waiting for another</li>
+    <li>No way to take it back by force</li>
+    <li>A circle of waiting</li>
+  </ol>
+  <p>Break any one and deadlock is impossible. The usual fix is to break the circle: everyone takes locks in the same agreed order.</p>
+
+  <h2>Transactions: the database's answer</h2>
+  <p>A transaction groups steps so that they behave as one. The promise has four parts, known as ACID:</p>
+  <ul>
+    <li><strong>Atomicity:</strong> all of it happens, or none of it.</li>
+    <li><strong>Consistency:</strong> the rules you declared still hold afterwards.</li>
+    <li><strong>Isolation:</strong> transactions running together do not trip over each other.</li>
+    <li><strong>Durability:</strong> once confirmed, it survives a crash.</li>
+  </ul>
+  <pre><code>BEGIN;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+COMMIT;   -- a crash before this line leaves both accounts untouched</code></pre>
+  <p>Atomicity and durability usually come from a write-ahead log. The database writes down what it is about to do before doing it, so after a crash it can finish the job or undo it.</p>
+
+  <h2>Isolation has levels</h2>
+  <p>Perfect isolation costs speed, so databases let you choose. In the SQL standard, each level rules out more surprises:</p>
+  <div class="table">
+    <table>
+      <tr><th>Level</th><th>Dirty read</th><th>Non-repeatable read</th><th>Phantom rows</th></tr>
+      <tr><td>Read uncommitted</td><td>possible</td><td>possible</td><td>possible</td></tr>
+      <tr><td>Read committed</td><td>prevented</td><td>possible</td><td>possible</td></tr>
+      <tr><td>Repeatable read</td><td>prevented</td><td>prevented</td><td>possible</td></tr>
+      <tr><td>Serializable</td><td>prevented</td><td>prevented</td><td>prevented</td></tr>
+    </table>
+  </div>
+  <p>Databases differ in the details, so check the manual for yours. Defaults differ too: PostgreSQL uses read committed, and MySQL's InnoDB uses repeatable read.</p>
+
+  <h2>The subtle one: write skew</h2>
+  <p>A hospital needs at least one doctor on call. Alice and Bob are both on call and both feel ill. Each transaction checks that two doctors are on call, sees that it is fine to leave, and signs off its own doctor. They changed different rows, so nothing collided, and now nobody is on call. Snapshot-based isolation allows this. Serializable prevents it, as does locking the rows that you based your decision on.</p>
+
+  <h2>Pessimistic or optimistic?</h2>
+  <p><strong>Pessimistic:</strong> assume conflict and lock first. It suits data that many people fight over.</p>
+  <pre><code>SELECT stock FROM tickets WHERE id = 7 FOR UPDATE;</code></pre>
+  <p><strong>Optimistic:</strong> assume no conflict and check at the end. It suits data that rarely collides.</p>
+  <pre><code>UPDATE tickets SET stock = 4, version = 13
+WHERE id = 7 AND version = 12;   -- no row changed? someone was faster: retry</code></pre>
+  <p>Look closely at the second one. It is compare-and-swap, the same trick that processors use for atomic counters.</p>
+  <p>Many databases combine the two with multi-version concurrency control (MVCC). Writers create a new version of a row instead of overwriting it, so readers see a steady snapshot and never have to wait.</p>
+
+  <h2>More threads, less gain</h2>
+  <p>Amdahl's law sets the limit. If 10% of the work has to be done one step at a time, then even with unlimited processors the program can never run more than 10 times faster. Every lock adds to that 10%.</p>
+
+  <h2>Rules of thumb</h2>
+  <ol>
+    <li>Share as little as possible.</li>
+    <li>Hold locks briefly, and never while waiting for the network.</li>
+    <li>Take several locks in one fixed order.</li>
+    <li>Let the database enforce the rules with constraints, not just your code.</li>
+    <li>Expect serializable and optimistic transactions to fail sometimes, and write the retry from the start.</li>
+  </ol>
+</article>

@@ -14,7 +14,7 @@
 - [x] https://www.youtube.com/watch?v=Ub86BRzqndA
 - [x] How much math is used in computer science like taylor series, fourier transform etc
 - [x] Write in detailed blog about cancer
-- [ ] Replication/Distributed Computing blog and Multithreading/Transactions blog
+- [x] Replication/Distributed Computing blog and Multithreading/Transactions blog
 - [x] Design patterns based on creation patterns, strategy patterns etc
 - [x] MCP for solar system (see `mcp/`)
 - [ ] Blog about godel incompletness theorem

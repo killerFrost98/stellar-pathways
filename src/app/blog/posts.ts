@@ -21,7 +21,8 @@ export const BLOG_SECTIONS: BlogSection[] = [
       post('Distributed computing', 'distributed-systems'),
       post('Design patterns', 'design-patterns'),
       post('Exact calculators', 'exact-calculators'),
-      post('Maths in computer science', 'math-in-computer-science')
+      post('Maths in computer science', 'math-in-computer-science'),
+      post('Threads and transactions', 'threads-and-transactions')
     ]
   },
   {
