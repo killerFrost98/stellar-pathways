@@ -40,7 +40,8 @@ export const BLOG_SECTIONS: BlogSection[] = [
     items: [
       post('Noether theorem', 'noether-theorem'),
       post('How we found out', 'how-we-found-out'),
-      post('Unsolved mysteries', 'unsolved-mysteries')
+      post('Unsolved mysteries', 'unsolved-mysteries'),
+      post('Rocket engines', 'rocket-engines')
     ]
   },
   {

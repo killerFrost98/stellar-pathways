@@ -1,0 +1,46 @@
+<article class="post">
+  <h1>Types of Rocket and How Their Engines Work</h1>
+  <p>Every rocket works the same way: throw something out of the back, fast, and be pushed forwards. The types differ in what they throw and in how they get it moving.</p>
+  <p>The section on engine cycles was prompted by <a href="https://www.youtube.com/watch?v=Owji-ukVt9M" target="_blank" rel="noopener">Rocket engine cycles: How do you power a rocket engine?</a> by Everyday Astronaut.</p>
+
+  <h2>The equation that rules them all</h2>
+  <p class="formula">Δv = v<sub>exhaust</sub> × ln(m<sub>full</sub> / m<sub>empty</sub>)</p>
+  <p>Reaching low orbit takes about 9.4 km/s, including losses to gravity and air. With an exhaust speed of 3.4 km/s, a single-stage rocket would have to be about 94% fuel. That leaves 6% for tanks, engines and cargo, which is why rockets drop empty stages on the way up.</p>
+  <p>Efficiency is given as <strong>specific impulse</strong> in seconds, which is the exhaust speed divided by 9.81 m/s². Higher means more push from each kilogram of fuel.</p>
+
+  <h2>By fuel</h2>
+  <div class="table">
+    <table>
+      <tr><th>Type</th><th>Specific impulse in vacuum</th><th>For</th><th>Against</th></tr>
+      <tr><td><strong>Solid</strong></td><td>250 – 300 s</td><td>Simple, powerful, can be stored for years</td><td>Cannot normally be shut down once lit</td></tr>
+      <tr><td><strong>Kerosene + oxygen</strong></td><td>300 – 350 s</td><td>Dense, so the tanks are small</td><td>Leaves soot, which is awkward for reuse</td></tr>
+      <tr><td><strong>Methane + oxygen</strong></td><td>330 – 380 s</td><td>Burns cleanly and could be made on Mars</td><td>Has to be kept very cold</td></tr>
+      <tr><td><strong>Hydrogen + oxygen</strong></td><td>430 – 465 s</td><td>The most efficient common choice</td><td>Enormous tanks, at −253 °C</td></tr>
+      <tr><td><strong>Hypergolic</strong></td><td>280 – 340 s</td><td>Ignites on contact, so it always starts</td><td>Very poisonous</td></tr>
+      <tr><td><strong>Hybrid</strong></td><td>250 – 320 s</td><td>Solid fuel with liquid oxidiser, so it can be throttled</td><td>Hard to make large and burn evenly</td></tr>
+    </table>
+  </div>
+
+  <h2>By engine cycle: how do you feed the fire?</h2>
+  <p>A large liquid engine burns tonnes of propellant every second and has to push it into a chamber that is already at very high pressure. That takes pumps with the power of a small town. The "cycle" is the answer to the question: what drives the pumps?</p>
+  <ul>
+    <li><strong>Pressure-fed: no pumps.</strong> High-pressure gas squeezes the propellant out. It is very reliable but needs heavy tanks. The Apollo lunar module's ascent engine worked this way, because it had to start.</li>
+    <li><strong>Electric pump.</strong> Batteries turn the pumps. It is simple, but the batteries are heavy. Example: Rocket Lab's Rutherford.</li>
+    <li><strong>Gas generator.</strong> A small side burner drives a turbine, and its exhaust is thrown away. It is proven and fairly simple, and wastes a few percent of the fuel. Examples: the Saturn V's F-1, SpaceX's Merlin.</li>
+    <li><strong>Tap-off.</strong> Hot gas for the turbine is taken from the main chamber itself. Example: Blue Origin's BE-3.</li>
+    <li><strong>Expander.</strong> Cold fuel cools the engine, boils, and the vapour turns the turbine. It is gentle and efficient, but limited in size, because the walls can only supply so much heat. Example: the RL10, flying since the 1960s.</li>
+    <li><strong>Staged combustion.</strong> The turbine exhaust is not wasted but burned in the main chamber. It is powerful and efficient, with extreme pressures. Examples: the Space Shuttle's RS-25, which runs fuel-rich, and Russia's RD-180, which runs oxygen-rich and needs metals that can survive hot oxygen.</li>
+    <li><strong>Full-flow staged combustion.</strong> All the fuel and all the oxygen pass through two separate turbines first. Each turbine can run cooler, and everything reaches the chamber as gas. It is the hardest to build. SpaceX's Raptor was the first of its kind to fly.</li>
+  </ul>
+
+  <h2>Beyond chemistry</h2>
+  <ul>
+    <li><strong>Ion engines</strong> throw out charged atoms at 20 to 50 km/s. A specific impulse of 3000 s or more makes them superb on long trips, but the push is about the weight of a sheet of paper. NASA's Dawn used them to orbit two different asteroid-belt worlds.</li>
+    <li><strong>Nuclear thermal rockets</strong> heat hydrogen in a reactor, for about 850 s. They were tested on the ground in the 1960s and have never flown.</li>
+    <li><strong>Solar sails</strong> carry no fuel at all and are pushed by sunlight. Japan's IKAROS proved it in 2010.</li>
+  </ul>
+
+  <h2>Thrust or efficiency?</h2>
+  <p>You cannot have both. To lift off, the push has to be greater than the weight of the rocket, so launchers use brute force. In space nothing pulls you back down in the next few seconds, and a tiny efficient push that lasts for months wins.</p>
+  <p>You can compare the two extremes in the simulator. The Hohmann trip to Mars burns once and coasts for most of a year. The constant-thrust trip never stops its engine and takes weeks, but it asks for around 150 to 250 km/s of speed change, far beyond anything that can be built today.</p>
+</article>
