@@ -1,0 +1,22 @@
+{
+  "name": "stellar-pathways-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for the Stellar Pathways solar system simulation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
+    "check": "tsc --noEmit",
+    "start": "node dist/server.js",
+    "test": "npm run check && npm run build && node --test test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

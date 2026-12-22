@@ -15,8 +15,8 @@
 - [ ] How much math is used in computer science like taylor series, fourier transform etc
 - [ ] Write in detailed blog about cancer
 - [ ] Replication/Distributed Computing blog and Multithreading/Transactions blog
-- [ ] Design patterns based on creation patterns, strategy patterns etc
-- [ ] MCP for solar system
+- [x] Design patterns based on creation patterns, strategy patterns etc
+- [x] MCP for solar system (see `mcp/`)
 - [ ] Blog about godel incompletness theorem
 - [ ] Blog about interfaces, composition and inheritance https://www.youtube.com/watch?v=hxGOiiR9ZKg&t=9s
 - [ ] Blog about different types of rocket: https://www.youtube.com/watch?v=Owji-ukVt9M
