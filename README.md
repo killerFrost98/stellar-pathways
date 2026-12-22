@@ -18,7 +18,7 @@
 - [x] Design patterns based on creation patterns, strategy patterns etc
 - [x] MCP for solar system (see `mcp/`)
 - [x] Blog about godel incompletness theorem
-- [ ] Blog about interfaces, composition and inheritance https://www.youtube.com/watch?v=hxGOiiR9ZKg&t=9s
+- [x] Blog about interfaces, composition and inheritance https://www.youtube.com/watch?v=hxGOiiR9ZKg&t=9s
 - [ ] Blog about different types of rocket: https://www.youtube.com/watch?v=Owji-ukVt9M
 
 ## Development

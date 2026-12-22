@@ -22,7 +22,8 @@ export const BLOG_SECTIONS: BlogSection[] = [
       post('Design patterns', 'design-patterns'),
       post('Exact calculators', 'exact-calculators'),
       post('Maths in computer science', 'math-in-computer-science'),
-      post('Threads and transactions', 'threads-and-transactions')
+      post('Threads and transactions', 'threads-and-transactions'),
+      post('Interfaces and composition', 'composition-vs-inheritance')
     ]
   },
   {

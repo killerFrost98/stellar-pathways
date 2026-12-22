@@ -1,0 +1,90 @@
+<article class="post">
+  <h1>Interfaces, Composition and Inheritance</h1>
+  <p>Inheritance is often the first thing taught about object-oriented programming and the first thing experienced programmers learn to use less. This post shows what goes wrong, and what to use instead.</p>
+  <p>It was prompted by the video <a href="https://www.youtube.com/watch?v=hxGOiiR9ZKg" target="_blank" rel="noopener">The Flaws of Inheritance</a> by CodeAesthetic.</p>
+
+  <h2>Three words</h2>
+  <ul>
+    <li><strong>Inheritance:</strong> a class takes over everything from a parent. "A dog <em>is an</em> animal."</li>
+    <li><strong>Composition:</strong> an object holds other objects and uses them. "A car <em>has an</em> engine."</li>
+    <li><strong>Interface:</strong> a promise about what something can do, with nothing about how. "It <em>can</em> be saved."</li>
+  </ul>
+  <p>Inheritance really does two jobs at once: it reuses code, and it lets one type stand in for another. Most of its trouble comes from the two being tied together.</p>
+
+  <h2>Where inheritance goes wrong</h2>
+  <p>Suppose we have images that can be loaded, saved and resized:</p>
+  <pre><code>abstract class Image {
+  pixels: number[] = [];
+  resize(factor: number): void { /* shared code */ }
+  abstract load(path: string): void;
+  abstract save(path: string): void;
+}
+
+class PngImage extends Image { /* load and save PNG */ }
+class JpgImage extends Image { /* load and save JPG */ }</code></pre>
+  <p>So far it is tidy. Then someone wants an image that the user draws, which has no file at all. <code>DrawnImage</code> is an <code>Image</code>, so it must have <code>load</code> and <code>save</code>. What should they do? Throw an error? The parent made a promise that this child cannot keep.</p>
+  <p>You can split the parent into <code>Image</code> and <code>FileImage</code>, but every class that used the old parent now has to change. This is the central problem: <strong>inheritance asks you to predict the future at the top of the tree, and everything below depends on the guess.</strong></p>
+  <p>It has other costs as well:</p>
+  <ul>
+    <li><strong>The fragile base class.</strong> A harmless change in the parent breaks a child that relied on how it worked.</li>
+    <li><strong>One parent only.</strong> In many languages, something that is both <em>printable</em> and <em>cacheable</em> has to choose.</li>
+    <li><strong>The yo-yo.</strong> To understand one method you jump up and down through five files.</li>
+  </ul>
+
+  <h2>The same thing with composition</h2>
+  <p>Separate what an image <em>is</em> from where it is <em>stored</em>:</p>
+  <pre><code>class Picture {
+  constructor(public pixels: number[] = []) {}
+  resize(factor: number): void { /* only about pixels */ }
+}
+
+interface PictureFormat {
+  load(path: string): Picture;
+  save(path: string, picture: Picture): void;
+}
+
+class PngFormat implements PictureFormat {
+  load(path: string): Picture { return new Picture(); }
+  save(path: string, picture: Picture): void { /* ... */ }
+}</code></pre>
+  <p>A drawn image is now just a <code>Picture</code>. It makes no promises about files. A new format is a new class, and nothing else changes. You can also combine the parts freely:</p>
+  <pre><code>class Editor {
+  constructor(private format: PictureFormat) {}
+
+  shrink(path: string): void {
+    const picture = this.format.load(path);
+    picture.resize(0.5);
+    this.format.save(path, picture);
+  }
+}</code></pre>
+  <p><code>Editor</code> has never heard of PNG. Giving it what it needs from outside is called dependency injection, and it makes testing simple: hand it a fake format that keeps pictures in memory.</p>
+
+  <h2>Keep interfaces small</h2>
+  <p>Ask only for what you use. A function that needs to save something should not demand a whole database:</p>
+  <pre><code>interface Saver { save(text: string): void; }
+
+function exportReport(target: Saver): void {
+  target.save("Quarterly report");
+}
+
+exportReport({ save: text =&gt; console.log(text) });</code></pre>
+  <p>Anything that can save will do: a file, a network connection, a test. Small interfaces are easy to satisfy and hard to break.</p>
+
+  <h2>What composition costs</h2>
+  <p>It is not free. You write a little more to connect the parts, and sometimes add methods that only pass a call along. Too many tiny objects can be as hard to follow as a deep tree. The gain is that the connections are visible and can be changed one at a time.</p>
+
+  <h2>When inheritance is still right</h2>
+  <ul>
+    <li>The child is truly a kind of the parent and can replace it anywhere without surprises. This is the Liskov substitution principle.</li>
+    <li>The tree is shallow, one or two levels.</li>
+    <li>The parent was designed to be extended, as in many user interface frameworks.</li>
+  </ul>
+  <p>This site does it too. Its planets extend a <code>Mesh</code> from the graphics library, which was built for exactly that. The rocket missions are composed: a mission is <em>given</em> a flight plan, and optionally a thrust programme or a flyby. That is how one class can fly both a Hohmann transfer and a trip to Neptune.</p>
+
+  <h2>In short</h2>
+  <ol>
+    <li>To share <strong>code</strong>, use composition.</li>
+    <li>To share a <strong>promise</strong>, use an interface.</li>
+    <li>If you need both, and "is a" is really true, inheritance is fine.</li>
+  </ol>
+</article>
