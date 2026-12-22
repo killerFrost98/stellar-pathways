@@ -17,7 +17,7 @@
 - [x] Replication/Distributed Computing blog and Multithreading/Transactions blog
 - [x] Design patterns based on creation patterns, strategy patterns etc
 - [x] MCP for solar system (see `mcp/`)
-- [ ] Blog about godel incompletness theorem
+- [x] Blog about godel incompletness theorem
 - [ ] Blog about interfaces, composition and inheritance https://www.youtube.com/watch?v=hxGOiiR9ZKg&t=9s
 - [ ] Blog about different types of rocket: https://www.youtube.com/watch?v=Owji-ukVt9M
 

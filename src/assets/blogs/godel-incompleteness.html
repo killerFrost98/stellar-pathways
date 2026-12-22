@@ -1,0 +1,49 @@
+<article class="post">
+  <h1>Gödel's Incompleteness Theorems: The Limits of Proof</h1>
+  <p>In 1931 a 25-year-old logician named Kurt Gödel proved that mathematics can never be finished. In any consistent set of rules strong enough for ordinary arithmetic, there are true statements that the rules cannot prove.</p>
+
+  <h2>The dream he ended</h2>
+  <p>Around 1900 mathematics had been shaken by paradoxes. David Hilbert wanted firm foundations: one set of axioms that would be</p>
+  <ul>
+    <li><strong>consistent:</strong> it never proves both a statement and its opposite;</li>
+    <li><strong>complete:</strong> it can prove or disprove every statement;</li>
+    <li><strong>decidable:</strong> a mechanical procedure can always tell which.</li>
+  </ul>
+  <p>In September 1930 Hilbert ended a famous speech with "We must know. We will know." The day before, at a meeting in the same city, Gödel had quietly announced the first of his results.</p>
+
+  <h2>The two theorems</h2>
+  <div class="note"><strong>First:</strong> any consistent system whose axioms can be listed by a mechanical procedure, and which includes basic arithmetic, contains statements it can neither prove nor disprove.</div>
+  <div class="note"><strong>Second:</strong> such a system cannot prove its own consistency.</div>
+
+  <h2>How the proof works</h2>
+  <ol>
+    <li><strong>Turn statements into numbers.</strong> Give every symbol a code and combine the codes into one number for each formula and each proof. To us this is familiar: every text file is already one large number. In 1931 it was a revelation.</li>
+    <li><strong>Turn "is a proof of" into arithmetic.</strong> Whether number <em>p</em> encodes a valid proof of the statement with number <em>s</em> becomes a question about numbers. So arithmetic can talk about its own proofs.</li>
+    <li><strong>Build a statement about itself.</strong> Gödel constructed a sentence G that in effect says: "This statement cannot be proved in this system."</li>
+    <li><strong>Ask whether G can be proved.</strong> If it can, then what it says is false, and the system has proved something false. If the system is sound, G therefore cannot be proved. But that is exactly what G says, so G is true.</li>
+  </ol>
+  <p>It resembles the liar's paradox, "this sentence is false", with one vital change. Replacing <em>false</em> with <em>unprovable</em> turns a contradiction into a theorem.</p>
+
+  <h2>Can we just add G as an axiom?</h2>
+  <p>Yes, and the new, stronger system has its own unprovable sentence. Add that one, and another appears. The gap can never be closed.</p>
+
+  <h2>Real examples</h2>
+  <ul>
+    <li><strong>Goodstein's theorem</strong> says that certain number sequences, which grow to staggering size, always come back down to zero. It is true, and it cannot be proved with the standard axioms of arithmetic. A stronger system can prove it.</li>
+    <li><strong>The continuum hypothesis</strong> asks whether there is an infinity between the whole numbers and the real numbers. Gödel (1940) and Paul Cohen (1963) showed that the usual axioms of set theory can neither disprove nor prove it.</li>
+  </ul>
+
+  <h2>The link to computers</h2>
+  <p>In 1936 Alan Turing asked whether a program can decide, for every program, if it will ever stop. It cannot. This gives another route to Gödel's result: if a sound system could prove or disprove every statement of the form "this program halts", we could search through all its proofs and solve the halting problem. That is impossible, so some of those statements must be beyond proof.</p>
+  <p>It has practical consequences. No tool can find every bug in every program without ever raising a false alarm. Real tools choose which kind of mistake to make.</p>
+
+  <h2>What it does not say</h2>
+  <ul>
+    <li><strong>"Nothing can be known for certain."</strong> Proved theorems stay proved.</li>
+    <li><strong>"Everything has unprovable truths."</strong> Some systems are complete, such as Euclidean geometry in Tarski's version, because they are too weak to express arithmetic.</li>
+    <li><strong>"Human minds are beyond machines."</strong> The theorem applies to consistent formal systems. Whether that describes us is an argument in philosophy, not a consequence of the mathematics.</li>
+  </ul>
+
+  <h2>The man</h2>
+  <p>Gödel fled Austria in 1940 and settled in Princeton, where he and Einstein walked home together most days. He suffered from a fear of being poisoned and ate only what his wife Adele prepared. When she was in hospital for a long time, he stopped eating, and died in 1978. His theorems remain among the deepest things anyone has proved about what can be proved.</p>
+</article>

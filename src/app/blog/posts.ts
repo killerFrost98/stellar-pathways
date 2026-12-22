@@ -49,5 +49,12 @@ export const BLOG_SECTIONS: BlogSection[] = [
       post('History of astronomy', 'history-of-astronomy'),
       post('Johannes Kepler', 'johannes-kepler')
     ]
+  },
+  {
+    title: 'Mathematics',
+    collapsed: false,
+    items: [
+      post('Gödel incompleteness', 'godel-incompleteness')
+    ]
   }
 ];
