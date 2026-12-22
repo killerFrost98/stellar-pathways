@@ -171,6 +171,7 @@ li.active {
 /* Main content panel, starts with no margin-left */
 .content-panel {
   flex: 1;
+  min-width: 0; /* let wide code blocks scroll instead of widening the page */
   padding: 20px;
   margin-left: 0;
   transition: margin-left var(--transition-duration);
